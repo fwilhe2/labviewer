@@ -1,0 +1,72 @@
+{
+    "id": "cka-troubleshoot-deployment-rbac",
+    "title": "Troubleshoot Order-Processor Deployment",
+    "difficulty": "medium",
+    "tags": [
+        "troubleshooting",
+        "deployment",
+        "rbac",
+        "serviceaccount"
+    ],
+    "question": {
+        "description": "The engineering team has deployed a new service named 'order-processor' in the 'finance' namespace. However, the application is not running. Investigate the failure, resolve all underlying configuration issues, and ensure that 2 replicas are running successfully.",
+        "expected_outcome": "Deployment 'order-processor' in namespace 'finance' has 2/2 ready replicas."
+    },
+    "environment": {
+        "type": "kubernetes",
+        "provider": "sandbox",
+        "initial_state": "Namespace 'finance' exists with a broken deployment."
+    },
+    "setup": {
+        "instructions": [
+            "Create the finance namespace",
+            "Apply the broken deployment artifact"
+        ],
+        "scripts": [
+            {
+                "name": "setup.sh",
+                "content": "kubectl create ns finance && kubectl apply -f deployment.yaml"
+            }
+        ],
+        "artifacts": [
+            {
+                "type": "file",
+                "name": "deployment.yaml",
+                "content": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: order-processor\n  namespace: finance\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: order-processor\n  template:\n    metadata:\n      labels:\n        app: order-processor\n    spec:\n      serviceAccountName: processor-sa\n      containers:\n      - name: processor\n        image: nginxxx"
+            }
+        ]
+    },
+    "hints": [
+        {
+            "id": "hint-1",
+            "text_b64": "Q2hlY2sgdGhlIGV2ZW50cyBvZiB0aGUgZmFpbGluZyBwb2RzIHVzaW5nICdrdWJlY3RsIGRlc2NyaWJlJy4="
+        },
+        {
+            "id": "hint-2",
+            "text_b64": "TG9vayBmb3IgYSBtaXNzaW5nIFNlcnZpY2VBY2NvdW50IGVycm9yIGluIHRoZSBldmVudHMu"
+        },
+        {
+            "id": "hint-3",
+            "text_b64": "Q29ycmVjdCB0aGUgaW1hZ2UgbmFtZSAnbmdpbnh4eCcgdG8gJ25naW54JyBpbiB0aGUgZGVwbG95bWVudCBzcGVjLg=="
+        }
+    ],
+    "solution": {
+        "steps_b64": [
+            "SWRlbnRpZnkgdGhlIG5hbWVzcGFjZSBhbmQgcmVzb3VyY2VzLg==",
+            "RGVzY3JpYmUgdGhlIGZhaWxpbmcgcG9kcyB0byBmaW5kIHRoZSBTZXJ2aWNlQWNjb3VudCBhbmQgSW1hZ2VQdWxsIGVycm9ycy4=",
+            "Q3JlYXRlIHRoZSBtaXNzaW5nIFNlcnZpY2VBY2NvdW50IGluIHRoZSBmaW5hbmNlIG5hbWVzcGFjZS4=",
+            "Rml4IHRoZSBpbWFnZSB0eXBvIGluIHRoZSBkZXBsb3ltZW50Lg=="
+        ],
+        "commands_b64": [
+            "a3ViZWN0bCBnZXQgYWxsIC1uIGZpbmFuY2U=",
+            "a3ViZWN0bCBkZXNjcmliZSBwb2QgLWwgYXBwPW9yZGVyLXByb2Nlc3NvciAtbiBmaW5hbmNl",
+            "a3ViZWN0bCBjcmVhdGUgc2EgcHJvY2Vzc29yLXNhIC1uIGZpbmFuY2U=",
+            "a3ViZWN0bCBzZXQgaW1hZ2UgZGVwbG95bWVudC9vcmRlci1wcm9jZXNzb3IgcHJvY2Vzc29yPW5naW54IC1uIGZpbmFuY2U="
+        ]
+    },
+    "verification": {
+        "type": "command",
+        "command": "kubectl get deploy order-processor -n finance -o jsonpath='{.status.readyReplicas}'",
+        "success_criteria": "2"
+    }
+}

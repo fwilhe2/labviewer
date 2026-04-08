@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CKA Lab & Setup Viewer</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-dim: #94a3b8;
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --border: #334155;
+            --code-bg: #000;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { max-width: 900px; width: 100%; }
+
+        .input-section {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: var(--code-bg);
+            color: var(--success);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.5rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .lab-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem;
+            display: none;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .badge {
+            background: var(--accent);
+            color: #000;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+
+        h1 { margin: 0; color: var(--accent); font-size: 2rem; }
+        .description { font-size: 1.15rem; color: var(--text-main); margin: 1.5rem 0; padding-left: 1rem; border-left: 4px solid var(--accent); }
+        
+        .outcome-box {
+            background: #0ea5e911;
+            border: 1px solid #0ea5e944;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            margin-top: 2.5rem;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Setup Styles */
+        .setup-container { background: #00000033; padding: 1rem; border-radius: 8px; border: 1px solid var(--border); }
+        .file-label { font-family: monospace; font-size: 0.8rem; color: var(--warning); display: block; margin-top: 1rem; }
+
+        code {
+            display: block;
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 4px;
+            color: #cbd5e1;
+            font-family: 'Fira Code', monospace;
+            margin-top: 0.3rem;
+            overflow-x: auto;
+            border: 1px solid #222;
+            white-space: pre;
+        }
+
+        .item-list { list-style: none; padding: 0; }
+        
+        .locked-item, .unlocked-item {
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .locked-item {
+            background: #00000022;
+            border: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .unlocked-item {
+            background: #ffffff05;
+            border: 1px solid var(--border);
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .unlock-btn {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .unlock-btn:hover { background: var(--accent); color: #000; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ul { padding-left: 1.2rem; }
+        li { margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="input-section">
+        <h3>1. Paste Lab JSON</h3>
+        <textarea id="jsonInput" placeholder='{"id": "cka-troubleshoot...", ...}'></textarea>
+        <button class="primary" onclick="loadLab()">Generate Lab Environment</button>
+    </div>
+
+    <div id="labDisplay" class="lab-card">
+        <div id="labHeader">
+            <span class="badge" id="difficultyBadge">Difficulty</span>
+            <h1 id="labTitle">Lab Title</h1>
+            <p class="description" id="labDesc"></p>
+            <div class="outcome-box">
+                <strong>Expected Outcome:</strong> <span id="expectedOutcome"></span>
+            </div>
+        </div>
+
+        <div class="section-title">Step 2: Environment Setup</div>
+        <div id="setupContent" class="setup-container">
+            <p>Follow these steps to prepare your cluster for the task:</p>
+            <ul id="setupInstructions"></ul>
+            <div id="setupArtifacts"></div>
+        </div>
+
+        <div class="section-title">Step 3: Troubleshooting Hints</div>
+        <div id="hintsContainer" class="item-list"></div>
+
+        <div class="section-title">Step 4: Official Solution</div>
+        <div id="solutionContainer" class="item-list"></div>
+    </div>
+</div>
+
+<script>
+    function decode(str) {
+        try { return atob(str); } catch (e) { return "Error decoding content."; }
+    }
+
+    function loadLab() {
+        const input = document.getElementById('jsonInput').value;
+        const display = document.getElementById('labDisplay');
+        
+        try {
+            const data = JSON.parse(input);
+            
+            // Header & Question
+            document.getElementById('labTitle').innerText = data.title;
+            document.getElementById('labDesc').innerText = data.question.description;
+            document.getElementById('expectedOutcome').innerText = data.question.expected_outcome;
+            document.getElementById('difficultyBadge').innerText = data.difficulty;
+            
+            // Setup Instructions
+            const instList = document.getElementById('setupInstructions');
+            instList.innerHTML = '';
+            data.setup.instructions.forEach(inst => {
+                const li = document.createElement('li');
+                li.innerText = inst;
+                instList.appendChild(li);
+            });
+
+            // Setup Scripts & Artifacts
+            const artCont = document.getElementById('setupArtifacts');
+            artCont.innerHTML = '';
+            
+            data.setup.scripts.forEach(script => {
+                artCont.innerHTML += `<span class="file-label">Script: ${script.name}</span><code>${script.content}</code>`;
+            });
+            
+            data.setup.artifacts.forEach(art => {
+                artCont.innerHTML += `<span class="file-label">File: ${art.name} (${art.type})</span><code>${art.content}</code>`;
+            });
+
+            // Hints
+            const hintCont = document.getElementById('hintsContainer');
+            hintCont.innerHTML = '';
+            data.hints.forEach((hint, index) => {
+                const div = document.createElement('div');
+                div.className = 'locked-item';
+                div.id = `hint-wrapper-${index}`;
+                div.innerHTML = `
+                    <span>Unlock Hint #${index + 1}</span>
+                    <button class="unlock-btn" onclick="revealHint('${hint.text_b64}', ${index})">Reveal</button>
+                `;
+                hintCont.appendChild(div);
+            });
+
+            // Solution
+            const solCont = document.getElementById('solutionContainer');
+            solCont.innerHTML = `
+                <div class="locked-item" id="sol-wrapper">
+                    <span>View Resolution Steps</span>
+                    <button class="unlock-btn" onclick='revealSolution(${JSON.stringify(data.solution)})'>Show Solution</button>
+                </div>
+            `;
+
+            display.style.display = 'block';
+            display.scrollIntoView({ behavior: 'smooth' });
+        } catch (e) {
+            alert("Error: Ensure you are pasting valid JSON from the generator.");
+            console.error(e);
+        }
+    }
+
+    function revealHint(b64, index) {
+        const wrapper = document.getElementById(`hint-wrapper-${index}`);
+        wrapper.className = 'unlocked-item';
+        wrapper.innerHTML = `<strong>Hint #${index + 1}:</strong><br>${decode(b64)}`;
+    }
+
+    function revealSolution(solution) {
+        const wrapper = document.getElementById('sol-wrapper');
+        wrapper.className = 'unlocked-item';
+        
+        let html = '<strong>Resolution Steps:</strong><ul>';
+        solution.steps_b64.forEach(step => {
+            html += `<li>${decode(step)}</li>`;
+        });
+        html += '</ul><strong>Terminal Commands:</strong>';
+        solution.commands_b64.forEach(cmd => {
+            html += `<code>${decode(cmd)}</code>`;
+        });
+        
+        wrapper.innerHTML = html;
+    }
+</script>
+
+</body>
+</html>
